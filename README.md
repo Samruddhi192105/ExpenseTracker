@@ -22,7 +22,9 @@ A simple and efficient Expense Tracker application to help users manage their da
 - Frontend fetches updated data and displays it dynamically
 
 📸 Screenshots
-(Add your screenshots here)
+<img width="1919" height="706" alt="Add monthly budget" src="https://github.com/user-attachments/assets/a0705032-972a-443e-9664-84281bcc76f3" />
+Adding the monthly budget
+
 
 ⚙️ Installation & Setup
 
