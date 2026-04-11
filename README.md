@@ -25,6 +25,13 @@ A simple and efficient Expense Tracker application to help users manage their da
 <img width="1919" height="706" alt="Add monthly budget" src="https://github.com/user-attachments/assets/a0705032-972a-443e-9664-84281bcc76f3" />
 Adding the monthly budget
 
+<img width="1919" height="581" alt="Visualization" src="https://github.com/user-attachments/assets/51f15273-8d9a-410c-a839-0d4f30f975fb" />
+Visualizing with a chart
+
+<img width="1919" height="691" alt="Add and manage expenses" src="https://github.com/user-attachments/assets/836d8c78-52fe-48cc-8c82-e5f301971ec4" />
+Add and manage expenses
+
+
 
 ⚙️ Installation & Setup
 
