@@ -29,16 +29,19 @@ A simple and efficient Expense Tracker application to help users manage their da
 1. Clone the repository
 git clone https://github.com/Samruddhi192105/ExpenseTracker.git
 
-2. Install dependencies
+2. Install dependencies - 
 npm install
 
-3. Configure environment variables
+3. Configure environment variables - 
 Create a .env file and add:
 
-DB_HOST=your_db_host
-DB_USER=your_db_user
-DB_PASSWORD=your_db_password
-DB_NAME=expense_db
+- DB_HOST=your_db_host
+  
+- DB_USER=your_db_user
 
-4. Run the server
+- DB_PASSWORD=your_db_password
+
+- DB_NAME=expense_db
+
+4. Run the server - 
 node index.js
