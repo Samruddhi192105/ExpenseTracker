@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+:root {
+    --cherry: #421118;
+    --cherry-hover: #5c1d24;
+    --cherry-soft: #6e2a35;
+    --bg-page: #faf6f6;
+    --card: #ffffff;
+    --text: #1f1f1f;
+    --text-muted: #6b6b6b;
+    --border: #e5dede;
+    --box-budget: #f0f0f0;
+    --box-spent: #fce8ec;
+    --box-savings: #e8f5ea;
+    --text-spent: #421118;
+    --text-savings: #1b5e20;
+    --pill-bg: #fff0e6;
+    --pill-text: #b45309;
+    --chart-savings: #f5c4c4;
+    --shadow: 0 4px 24px rgba(66, 17, 24, 0.08);
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-page);
+    color: var(--text);
+    line-height: 1.45;
+}
+
+.container {
+    width: 92%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 16px 40px;
+}
+
+/* Header */
+.page-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.page-header .wallet-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+.page-header .wallet-icon svg {
+    width: 40px;
+    height: 40px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--cherry);
+    letter-spacing: -0.02em;
+}
+
+.page-header .tagline {
+    margin: 8px 0 0;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+.card {
+    background: var(--card);
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(66, 17, 24, 0.06);
+}
+
+.card-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 4px;
+}
+
+.card-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--text);
+}
+
+.link-edit {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: var(--cherry);
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.link-edit:hover {
+    text-decoration: underline;
+    color: var(--cherry-hover);
+}
+
+.budget-label-small {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+
+.budget-text {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--cherry);
+    letter-spacing: -0.02em;
+}
+
+.row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.box {
+    flex: 1;
+    min-width: 100px;
+    padding: 14px 12px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.box .box-label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.box .box-value {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.box-budget {
+    background: var(--box-budget);
+    color: var(--text);
+}
+
+.box-spent {
+    background: var(--box-spent);
+    color: var(--text-spent);
+}
+
+.box-savings {
+    background: var(--box-savings);
+    color: var(--text-savings);
+}
+
+.field-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    margin-top: 4px;
+}
+
+.field-label:first-of-type {
+    margin-top: 0;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 11px 12px;
+    margin-bottom: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.95rem;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid rgba(66, 17, 24, 0.25);
+    outline-offset: 0;
+    border-color: var(--cherry-soft);
+}
+
+select {
+    cursor: pointer;
+}
+
+select option,
+select optgroup {
+    background: var(--card);
+    color: var(--text);
+}
+
+.add-expense-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.add-expense-card > h3 {
+    margin: 0 0 14px;
+    width: 100%;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.add-expense-card > .field-label ~ select,
+.add-expense-card > .field-label ~ input {
+    margin-top: 0;
+}
+
+.add-expense-card > select,
+.add-expense-card > input,
+.add-expense-card > button.btn-primary {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+button.btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: var(--cherry);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button.btn-primary:hover {
+    background: var(--cherry-hover);
+}
+
+#budgetInputBox button {
+    width: 100%;
+    padding: 12px;
+    background: var(--cherry);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+#budgetInputBox button:hover {
+    background: var(--cherry-hover);
+}
+
+#budgetInputBox input {
+    margin-top: 8px;
+}
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.history-header h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.history-total {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--cherry);
+}
+
+.expense {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--card);
+    margin-top: 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+
+.expense-pill {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--pill-bg);
+    color: var(--pill-text);
+    max-width: 140px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.expense-center {
+    flex: 1;
+    min-width: 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.expense-date {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.expense-amt {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.delete-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--cherry);
+}
+
+.delete-icon:hover {
+    background: var(--box-spent);
+    color: var(--cherry-hover);
+}
+
+.delete-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.chart-wrap {
+    width: 220px;
+    max-width: min(220px, 85vw);
+    margin: 22px auto 0;
+    position: relative;
+}
+
+.chart-empty {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 20px;
+    padding: 16px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<header class="page-header">
+    <div class="wallet-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 6.5C4 5.12 5.12 4 6.5 4h12c1.38 0 2.5 1.12 2.5 2.5v11c0 1.38-1.12 2.5-2.5 2.5h-12A2.5 2.5 0 0 1 4 17.5v-11Z" stroke="#421118" stroke-width="1.75"/>
+            <path d="M4 9h16" stroke="#421118" stroke-width="1.75" stroke-linecap="round"/>
+            <circle cx="16.5" cy="14" r="1.25" fill="#421118"/>
+        </svg>
+    </div>
+    <h1>Expense Tracker</h1>
+    <p class="tagline">Track your daily expenses with ease.</p>
+</header>
+
+<div class="card">
+    <div class="card-title-row">
+        <span class="card-title">Monthly Budget</span>
+        <button type="button" class="link-edit" onclick="toggleBudget()">Edit</button>
+    </div>
+    <div id="budgetDisplay">
+        <div class="budget-label-small">Current Budget</div>
+        <div class="budget-text" id="budgetText"></div>
+    </div>
+    <div id="budgetInputBox">
+        <label class="field-label" for="budgetInput">Enter monthly budget (₹)</label>
+        <input id="budgetInput" type="number" placeholder="0.00" min="0" step="0.01">
+        <button type="button" onclick="saveBudget()">Save Budget</button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="row">
+        <div class="box box-budget">
+            <div class="box-label">Budget</div>
+            <div class="box-value">₹<span id="budgetBox">0.00</span></div>
+        </div>
+        <div class="box box-spent">
+            <div class="box-label">Spends</div>
+            <div class="box-value">₹<span id="spent">0.00</span></div>
+        </div>
+        <div class="box box-savings">
+            <div class="box-label">Savings</div>
+            <div class="box-value">₹<span id="savings">0.00</span></div>
+        </div>
+    </div>
+    <div class="chart-wrap">
+        <canvas id="chart" aria-label="Budget overview chart"></canvas>
+    </div>
+    <p id="chartFallback" class="chart-empty" style="display:none;">Set a monthly budget to see your spends vs savings chart.</p>
+</div>
+
+<div class="row">
+
+<div class="card add-expense-card" style="flex:1; min-width:280px">
+    <h3>Add New Expense</h3>
+    <label class="field-label" for="category">Category</label>
+    <select id="category" aria-label="Category">
+        <option value="">Select category</option>
+        <optgroup label="Food &amp; daily">
+            <option value="Food & dining">Food & dining</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Coffee & snacks">Coffee & snacks</option>
+        </optgroup>
+        <optgroup label="Shopping">
+            <option value="Shopping">Shopping</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Electronics">Electronics</option>
+        </optgroup>
+        <optgroup label="Transport">
+            <option value="Transport">Transport</option>
+            <option value="Fuel">Fuel</option>
+            <option value="Parking & tolls">Parking & tolls</option>
+            <option value="Ride share / taxi">Ride share / taxi</option>
+        </optgroup>
+        <optgroup label="Home">
+            <option value="Rent / mortgage">Rent / mortgage</option>
+            <option value="Bills & utilities">Bills & utilities</option>
+            <option value="Home maintenance">Home maintenance</option>
+            <option value="Furniture & decor">Furniture & decor</option>
+        </optgroup>
+        <optgroup label="Health &amp; wellness">
+            <option value="Health & medical">Health & medical</option>
+            <option value="Pharmacy">Pharmacy</option>
+            <option value="Fitness & gym">Fitness & gym</option>
+            <option value="Personal care">Personal care</option>
+        </optgroup>
+        <optgroup label="Life &amp; work">
+            <option value="Entertainment">Entertainment</option>
+            <option value="Subscriptions">Subscriptions</option>
+            <option value="Education">Education</option>
+            <option value="Travel">Travel</option>
+            <option value="Office & work">Office & work</option>
+            <option value="Kids & childcare">Kids & childcare</option>
+            <option value="Pets">Pets</option>
+        </optgroup>
+        <optgroup label="Money &amp; other">
+            <option value="Insurance">Insurance</option>
+            <option value="Loans & EMI">Loans & EMI</option>
+            <option value="Investments">Investments</option>
+            <option value="Taxes & fees">Taxes & fees</option>
+            <option value="Gifts & donations">Gifts & donations</option>
+            <option value="Hobbies">Hobbies</option>
+            <option value="Books & media">Books & media</option>
+            <option value="Sports">Sports</option>
+            <option value="Beauty & salon">Beauty & salon</option>
+        </optgroup>
+        <option value="__other__">Other…</option>
+    </select>
+    <input id="categoryCustom" type="text" placeholder="Type custom category" style="display:none" autocomplete="off">
+    <label class="field-label" for="amount">Amount (₹)</label>
+    <input id="amount" type="number" placeholder="0.00" min="0" step="0.01">
+    <label class="field-label" for="date">Date</label>
+    <input id="date" type="date">
+    <button type="button" class="btn-primary" onclick="addExpense()">+ Add Expense</button>
+</div>
+
+<div class="card" style="flex:1; min-width:280px">
+    <div class="history-header">
+        <h3>Expense History</h3>
+        <span class="history-total">Total Spent: ₹<span id="historyTotal">0.00</span></span>
+    </div>
+    <div id="list"></div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+    const API = "";
+    let chart;
+    
+    const CHERRY = "#421118";
+    const CHART_SAVINGS = "#f5c4c4";
+    
+    let monthlyBudget = 0; // now comes from DB
+    
+    function fmtMoney(n) {
+        const x = Number(n) || 0;
+        return x.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    
+    async function loadBudget() {
+        const res = await fetch(API + "/budget");
+        const data = await res.json();
+        monthlyBudget = data.budget || 0;
+        updateBudgetUI();
+    }
+    
+    function updateBudgetUI() {
+        const display = document.getElementById("budgetDisplay");
+        const inputBox = document.getElementById("budgetInputBox");
+        const text = document.getElementById("budgetText");
+        const inp = document.getElementById("budgetInput");
+    
+        if (!monthlyBudget || Number(monthlyBudget) === 0) {
+            display.style.display = "none";
+            inputBox.style.display = "block";
+            inp.value = "0";
+        } else {
+            display.style.display = "block";
+            inputBox.style.display = "none";
+            text.textContent = "₹ " + fmtMoney(monthlyBudget);
+        }
+    }
+    
+    async function saveBudget() {
+        const raw = document.getElementById("budgetInput").value.trim();
+        if (raw === "") return;
+    
+        const budget = Number(raw);
+        if (Number.isNaN(budget) || budget < 0) return;
+    
+        await fetch(API + "/budget", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ budget }),
+        });
+    
+        monthlyBudget = budget;
+    
+        updateBudgetUI();
+        loadExpenses();
+    }
+    
+    function toggleBudget() {
+        document.getElementById("budgetInputBox").style.display = "block";
+        document.getElementById("budgetInput").value = monthlyBudget || 0;
+    }
+    
+    async function loadExpenses() {
+        const res = await fetch(API + "/expenses");
+        const data = await res.json();
+    
+        let total = 0;
+        let categoryData = {};
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+    
+        data.forEach((e) => {
+            total += Number(e.amount);
+            categoryData[e.category] = (categoryData[e.category] || 0) + Number(e.amount);
+    
+            const div = document.createElement("div");
+            div.className = "expense";
+            div.innerHTML =
+                '<span class="expense-pill">' +
+                e.category +
+                "</span>" +
+                '<div class="expense-center">' +
+                '<span class="expense-date">' +
+                new Date(e.date).toLocaleDateString() +
+                "</span>" +
+                '<span class="expense-amt">₹' +
+                fmtMoney(e.amount) +
+                "</span></div>" +
+                '<button class="delete-icon" onclick="deleteExpense(' +
+                e.id +
+                ')">🗑</button>';
+            list.appendChild(div);
+        });
+    
+        const savingsVal = monthlyBudget ? monthlyBudget - total : 0;
+    
+        document.getElementById("spent").textContent = fmtMoney(total);
+        document.getElementById("savings").textContent = fmtMoney(savingsVal);
+        document.getElementById("budgetBox").textContent = fmtMoney(monthlyBudget);
+        document.getElementById("historyTotal").textContent = fmtMoney(total);
+    
+        drawChart(total, monthlyBudget, categoryData);
+    }
+    
+    function drawChart(totalSpent, budget, categoryData) {
+        const ctx = document.getElementById("chart");
+    
+        if (chart) chart.destroy();
+    
+        if (budget > 0) {
+            chart = new Chart(ctx, {
+                type: "pie",
+                data: {
+                    labels: ["Spends", "Savings"],
+                    datasets: [{
+                        data: [totalSpent, Math.max(0, budget - totalSpent)],
+                        backgroundColor: [CHERRY, CHART_SAVINGS],
+                    }]
+                }
+            });
+            return;
+        }
+    
+        const cats = Object.keys(categoryData);
+        if (cats.length === 0) return;
+    
+        chart = new Chart(ctx, {
+            type: "doughnut",
+            data: {
+                labels: cats,
+                datasets: [{
+                    data: cats.map(c => categoryData[c])
+                }]
+            }
+        });
+    }
+    
+    async function addExpense() {
+        const category = document.getElementById("category").value;
+        const amount = document.getElementById("amount").value;
+        const date = document.getElementById("date").value;
+    
+        if (!category || !amount || !date) return;
+    
+        await fetch(API + "/add", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ category, amount, date })
+        });
+    
+        loadExpenses();
+    }
+    
+    async function deleteExpense(id) {
+        await fetch(API + "/delete/" + id, { method: "DELETE" });
+        loadExpenses();
+    }
+    
+    document.getElementById("date").valueAsDate = new Date();
+    
+    // 🔥 IMPORTANT: load budget FIRST
+    loadBudget().then(loadExpenses);
+    </script>
+
+</body>
+</html>
