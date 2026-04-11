@@ -27,7 +27,7 @@ A simple and efficient Expense Tracker application to help users manage their da
 ⚙️ Installation & Setup
 
 1. Clone the repository
-git clone https://github.com/Samruddhi192105/ExpenseTracker
+git clone https://github.com/Samruddhi192105/ExpenseTracker.git
 
 2. Install dependencies
 npm install
